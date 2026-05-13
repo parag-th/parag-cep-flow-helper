@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn CEP with Parag T</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: #6C5CE7;
+    --accent-mid: #8A7AF0;
+    --accent-light: #EAE8FD;
+    --accent-dark: #4A3DB5;
+    --success: #00C48C;
+    --success-light: #E0FAF2;
+    --bg: #F7F6FB;
+    --card: #FFFFFF;
+    --text: #1A1733;
+    --muted: #6E6A8A;
+    --border: rgba(108,92,231,0.12);
+    --shadow: 0 4px 32px rgba(108,92,231,0.10);
+    --shadow-lg: 0 12px 48px rgba(108,92,231,0.18);
+    --radius: 18px;
+    --radius-sm: 10px;
+    --radius-pill: 100px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Decorative background blobs */
+  body::before {
+    content: '';
+    position: fixed; top: -120px; right: -120px;
+    width: 480px; height: 480px;
+    background: radial-gradient(circle, rgba(108,92,231,0.13) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; bottom: -100px; left: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,196,140,0.10) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .page-wrap {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 560px;
+    padding: 2rem 1.25rem 3rem;
+    display: flex; flex-direction: column; align-items: stretch;
+    gap: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 2rem 0 1.5rem;
+    position: relative;
+  }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.07em; text-transform: uppercase;
+    border-radius: var(--radius-pill);
+    padding: 5px 14px;
+    margin-bottom: 0.85rem;
+    border: 1px solid rgba(108,92,231,0.18);
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 0.35rem;
+  }
+  .header-title em { font-style: italic; color: var(--accent); }
+  .header-sub {
+    font-size: 14px; color: var(--muted); line-height: 1.6;
+    font-weight: 400;
+  }
+
+  /* ── TOP BAR ── */
+  .top-bar {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding: 0 0.25rem;
+  }
+  .step-label {
+    font-size: 12.5px; font-weight: 600; color: var(--muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .step-label span { color: var(--accent); }
+  .reset-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 7px 14px;
+    font-size: 12.5px; font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .reset-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-light); }
+  .reset-btn i { font-size: 15px; }
+
+  /* ── PROGRESS ── */
+  .progress-track {
+    display: flex; gap: 5px; margin-bottom: 1.75rem;
+  }
+  .progress-dot {
+    flex: 1; height: 5px; border-radius: var(--radius-pill);
+    background: rgba(108,92,231,0.13);
+    transition: background 0.45s cubic-bezier(.4,0,.2,1), transform 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .progress-dot.done { background: var(--accent); }
+  .progress-dot.active {
+    background: var(--accent-mid);
+    animation: pulse-dot 1.8s infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* ── STEP CARD ── */
+  .step-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 2rem 1.75rem 1.75rem;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.38s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(22px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .card-stripe {
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-mid));
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .step-meta {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(108,92,231,0.22);
+  }
+  .step-tag {
+    font-size: 11px; font-weight: 600; color: var(--accent);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--accent-light);
+    border-radius: var(--radius-pill);
+    padding: 3px 10px;
+  }
+
+  .icon-wrap {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent-light), #ddd9ff);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.1rem;
+    border: 1px solid rgba(108,92,231,0.14);
+  }
+  .icon-wrap i { font-size: 28px; color: var(--accent); }
+
+  .step-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; color: var(--text);
+    line-height: 1.25;
+    margin-bottom: 0.65rem;
+  }
+  .step-body {
+    font-size: 14.5px; color: var(--muted);
+    line-height: 1.72;
+    margin-bottom: 1.1rem;
+  }
+
+  .example-block {
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .example-label {
+    font-size: 10.5px; font-weight: 700; color: var(--accent);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .example-text {
+    font-size: 13.5px; color: var(--text);
+    font-style: italic; line-height: 1.55;
+  }
+
+  .btn-row {
+    display: flex; gap: 10px; align-items: center;
+  }
+  .btn-next {
+    flex: 1;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    border: none; border-radius: var(--radius-sm);
+    padding: 13px 20px;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.14s, box-shadow 0.18s;
+    box-shadow: 0 4px 18px rgba(108,92,231,0.30);
+    letter-spacing: -0.01em;
+  }
+  .btn-next:hover { background: var(--accent-dark); box-shadow: 0 6px 24px rgba(108,92,231,0.40); }
+  .btn-next:active { transform: scale(0.97); }
+  .btn-next i { font-size: 18px; }
+
+  .btn-back {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 16px;
+    font-size: 14px; font-weight: 500; color: var(--muted);
+    cursor: pointer;
+    transition: all 0.17s;
+  }
+  .btn-back:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .btn-back i { font-size: 16px; }
+
+  /* ── DONE SCREEN ── */
+  .done-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    animation: slideUp 0.4s cubic-bezier(.22,1,.36,1);
+  }
+  .done-trophy {
+    width: 72px; height: 72px; border-radius: 22px;
+    background: linear-gradient(135deg, var(--success-light), #b2f5e2);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.25rem;
+    border: 1.5px solid rgba(0,196,140,0.22);
+  }
+  .done-trophy i { font-size: 36px; color: var(--success); }
+  .done-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px; color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .done-sub { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 1.5rem; }
+
+  .done-checklist {
+    text-align: left;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.75rem;
+    border: 1px solid var(--border);
+  }
+  .done-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(108,92,231,0.07);
+    font-size: 13.5px; color: var(--muted);
+  }
+  .done-item:last-child { border-bottom: none; }
+  .done-item i { color: var(--success); font-size: 18px; flex-shrink: 0; }
+  .done-item strong { color: var(--text); font-weight: 500; }
+
+  .btn-restart {
+    width: 100%;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent);
+    color: #fff; border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px 20px;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.14s;
+    box-shadow: 0 4px 18px rgba(108,92,231,0.30);
+  }
+  .btn-restart:hover { background: var(--accent-dark); }
+  .btn-restart:active { transform: scale(0.97); }
+  .btn-restart i { font-size: 18px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 12px; color: rgba(110,106,138,0.55);
+    font-weight: 400;
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-badge">
+      <i class="ti ti-school" style="font-size:13px;"></i>
+      Trainee Guide
+    </div>
+    <h1 class="header-title">Learn CEP with <em>Parag T</em></h1>
+    <p class="header-sub">Follow each step carefully. Complete one before moving to the next.</p>
+  </div>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <p class="step-label" id="stepLabel">Step <span id="stepNum">1</span> of <span id="stepTotal">6</span></p>
+    <button class="reset-btn" id="resetBtn" onclick="reset()">
+      <i class="ti ti-refresh"></i> Reset flow
+    </button>
+  </div>
+
+  <!-- Progress dots -->
+  <div class="progress-track" id="progressTrack"></div>
+
+  <!-- Card container -->
+  <div id="cardContainer"></div>
+
+  <div class="footer">Communication Excellence Programme &nbsp;·&nbsp; Parag T</div>
+</div>
+
+<script>
+  const steps = [
+    {
+      icon: "ti-repeat",
+      tag: "Step 1",
+      title: "Re-confirm the request",
+      body: "Start by reflecting back exactly what the customer has told you. This demonstrates active listening, builds trust, and ensures there's zero misunderstanding before you move forward.",
+      example: "\"Just to confirm — you're reaching out because [reason]. Have I got that right?\""
+    },
+    {
+      icon: "ti-heart-handshake",
+      tag: "Step 2",
+      title: "Show willingness to assist",
+      body: "Reassure the customer that you're genuinely committed to helping them. A simple statement of willingness sets a warm, positive tone and puts them at ease for the rest of the conversation.",
+      example: "\"Absolutely, I understand. Let's see what we can do for you — I'll check what the best option is.\""
+    },
+    {
+      icon: "ti-message-question",
+      tag: "Step 3",
+      title: "Ask permission to probe",
+      body: "Before diving into follow-up questions, politely ask for permission first. This keeps the customer in control and ensures they feel respected, not interrogated.",
+      example: "\"I'd like to ask a couple of quick questions to better understand your situation — is that okay with you?\""
+    },
+    {
+      icon: "ti-help-circle",
+      tag: "Step 4",
+      title: "Ask your questions",
+      body: "Now gather the information you need. Ask one question at a time, listen actively, and take notes if needed. Avoid rushing — this step determines the quality of your resolution.",
+      example: "\"Could you tell me a bit more about when this started happening?\""
+    },
+    {
+      icon: "ti-tool",
+      tag: "Step 5",
+      title: "Handle the request",
+      body: "With full context in hand, take decisive action. Work through the resolution step by step, keep the customer informed of any wait times or progress, and follow your process thoroughly.",
+      example: "\"Based on what you've shared, here's exactly what I'm going to do for you today...\""
+    },
+    {
+      icon: "ti-clipboard-check",
+      tag: "Step 6",
+      title: "Summarise and close",
+      body: "Wrap up professionally by summarising what was discussed and what was resolved. Confirm the customer is satisfied before ending, and let them know what to expect next if anything is outstanding.",
+      example: "\"To summarise — we've done X and you should see Y happen within Z. Is there anything else I can help you with today?\""
+    }
+  ];
+
+  let current = 0;
+
+  function renderDots() {
+    const track = document.getElementById('progressTrack');
+    track.innerHTML = '';
+    steps.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'progress-dot' + (i < current ? ' done' : i === current ? ' active' : '');
+      track.appendChild(d);
+    });
+  }
+
+  function renderStep() {
+    document.getElementById('stepNum').textContent = current + 1;
+    document.getElementById('stepTotal').textContent = steps.length;
+    renderDots();
+
+    if (current >= steps.length) { renderDone(); return; }
+
+    const s = steps[current];
+    const container = document.getElementById('cardContainer');
+    container.innerHTML = `
+      <div class="step-card">
+        <div class="card-stripe"></div>
+        <div class="step-meta">
+          <div class="step-num">${current + 1}</div>
+          <span class="step-tag">Communication step</span>
+        </div>
+        <div class="icon-wrap"><i class="ti ${s.icon}"></i></div>
+        <h2 class="step-title">${s.title}</h2>
+        <p class="step-body">${s.body}</p>
+        <div class="example-block">
+          <div class="example-label">Example phrase</div>
+          <div class="example-text">${s.example}</div>
+        </div>
+        <div class="btn-row">
+          ${current > 0 ? `<button class="btn-back" onclick="goBack()"><i class="ti ti-arrow-left"></i> Back</button>` : ''}
+          <button class="btn-next" onclick="goNext()">
+            ${current === steps.length - 1 ? '<i class="ti ti-trophy"></i> Complete flow' : '<i class="ti ti-arrow-right"></i> Done — next step'}
+          </button>
+        </div>
+      </div>`;
+  }
+
+  function renderDone() {
+    document.getElementById('stepLabel').innerHTML = 'All steps <span style="color:var(--success)">complete</span>';
+    renderDots();
+    const container = document.getElementById('cardContainer');
+    container.innerHTML = `
+      <div class="done-card">
+        <div class="done-trophy"><i class="ti ti-trophy"></i></div>
+        <h2 class="done-title">Outstanding work!</h2>
+        <p class="done-sub">You've completed the full CEP communication flow. Apply these six steps consistently with every customer interaction to deliver an exceptional experience.</p>
+        <div class="done-checklist">
+          ${steps.map(s => `
+            <div class="done-item">
+              <i class="ti ti-circle-check"></i>
+              <strong>${s.title}</strong>
+            </div>`).join('')}
+        </div>
+        <button class="btn-restart" onclick="reset()">
+          <i class="ti ti-refresh"></i> Practise again
+        </button>
+      </div>`;
+  }
+
+  function goNext() { current++; renderStep(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function goBack() { if (current > 0) { current--; renderStep(); } }
+  function reset()  { current = 0; document.getElementById('stepLabel').innerHTML = 'Step <span id="stepNum">1</span> of <span id="stepTotal">6</span>'; renderStep(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  renderStep();
+</script>
+</body>
+</html>
